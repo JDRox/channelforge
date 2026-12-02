@@ -1,0 +1,15 @@
+services:
+  channelforge:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8420:8420"   # dashboard on this machine only; set CHANNELFORGE_TOKEN before opening it up
+    volumes:
+      - ./data:/app/data
+      - ./channels:/app/channels
+      - ./workflows:/app/workflows
+      - ./assets:/app/assets
+      - ./voices:/app/voices
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach ComfyUI / Ollama running on the host

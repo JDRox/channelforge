@@ -1,0 +1,47 @@
+# A kids' animated channel running on your own GPU.
+# Rename to kids-songs.yaml to enable it.
+name: Little Paws Stories
+slug: kids-songs
+niche: gentle animated stories and learning moments for toddlers
+audience: children aged 2-6 and their parents
+style: warm, playful, simple words, lots of repetition
+format: short
+scenes: 6
+
+# Keep the same characters in every video (paste your approved character sheet here).
+characters: "Milo, a small orange tabby kitten with a blue scarf; Pip, a round yellow chick"
+
+providers:
+  llm:
+    type: anthropic            # or: ollama / openai
+    model: claude-sonnet-5-5
+  voice:
+    type: edge                 # free neural voices: pip install edge-tts
+    voice: en-GB-SoniaNeural
+  images:
+    type: comfyui              # your own GPU
+    workflow: workflows/sdxl_api.json
+    style: "soft 3D Pixar-like children's animation, pastel colours, cosy lighting"
+
+music:
+  folder: assets/music/kids    # royalty-free tracks you own
+  volume: 0.15
+
+schedule:
+  times: ["07:40", "16:40"]
+  timezone: Europe/London
+
+review:
+  require_approval: true       # nothing goes live until you click Approve
+
+publish:
+  youtube:
+    enabled: true
+    privacy: public
+    category_id: "1"           # Film & Animation
+    made_for_kids: true        # required by COPPA for kids' content
+    credentials_env_prefix: YOUTUBE_KIDS
+  postiz:
+    enabled: true
+    integrations: []           # Postiz integration ids (see README)
+    message: "New story! {title} {url}"

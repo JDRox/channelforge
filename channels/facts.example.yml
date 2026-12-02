@@ -1,0 +1,24 @@
+# A faceless "facts" Shorts channel using only free/local tools.
+# Rename to facts.yaml to enable it.
+name: Mind Blown Daily
+slug: facts
+niche: mind-blowing science and history facts
+audience: adults 18-35 who scroll Shorts
+style: fast, confident, cliffhanger in every line
+format: short
+scenes: 7
+
+providers:
+  llm:    { type: ollama, model: llama3.1 }     # free, local
+  voice:  { type: piper, model: voices/en_GB-alan-medium.onnx }
+  images: { type: comfyui, workflow: workflows/sdxl_api.json, style: "cinematic, dramatic lighting, 35mm" }
+
+schedule:
+  times: ["11:50", "19:50"]
+  timezone: Europe/London
+
+review:
+  require_approval: false      # fully autonomous
+
+publish:
+  youtube: { enabled: true, privacy: public, category_id: "27" }

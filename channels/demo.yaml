@@ -1,0 +1,21 @@
+# Runs anywhere with zero API keys - great for a first try.
+# `channelforge make demo` renders a real MP4 with placeholder art and no voice.
+name: ChannelForge Demo
+slug: demo
+niche: surprising facts about animals
+audience: curious people of all ages
+style: upbeat, punchy, short sentences
+format: short          # short = 9:16 YouTube Short, long = 16:9
+scenes: 5
+topics:
+  - octopuses
+  - honey bees
+  - sloths
+
+providers:
+  llm:    { type: offline }
+  voice:  { type: silent }
+  images: { type: placeholder }
+
+review:
+  require_approval: true

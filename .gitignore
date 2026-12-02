@@ -1,0 +1,11 @@
+.env
+data/
+voices/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+assets/music/**/*.mp3
+assets/music/**/*.wav

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChannelForge</title>
+<style>
+  :root{--bg:#0b0d17;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--text:#eef0ff;--muted:#9aa0c3;
+        --accent:#7c5cff;--accent2:#00d4ff;--ok:#2fd47a;--warn:#ffb020;--bad:#ff5470}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);min-height:100vh;
+       background:radial-gradient(1200px 600px at 10% -10%,#2a1b6b 0,transparent 60%),
+                  radial-gradient(900px 500px at 110% 10%,#003b5c 0,transparent 55%),var(--bg)}
+  header{display:flex;align-items:center;gap:14px;padding:22px 28px;position:sticky;top:0;z-index:5;
+         backdrop-filter:blur(18px);background:rgba(11,13,23,.55);border-bottom:1px solid var(--line)}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+        display:grid;place-items:center;font-weight:800}
+  h1{font-size:19px;margin:0;letter-spacing:.2px} h1 small{color:var(--muted);font-weight:500;margin-left:6px}
+  #queue{margin-left:auto;color:var(--muted);font-size:13px}
+  main{padding:26px 28px;max-width:1400px;margin:auto}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:8px 0 14px}
+  .grid{display:grid;gap:16px}
+  .channels{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-bottom:34px}
+  .episodes{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(14px);
+        box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .card h3{margin:0 0 4px;font-size:17px}
+  .muted{color:var(--muted);font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+  .chip{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .row{display:flex;gap:8px;margin-top:10px}
+  input{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 11px}
+  button{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;color:white;
+         background:linear-gradient(135deg,var(--accent),#5b3bff)}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  button.ok{background:var(--ok);color:#06210f} button.bad{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+  button:disabled{opacity:.5;cursor:default}
+  .ep{padding:0;overflow:hidden;display:flex;flex-direction:column}
+  .thumb{aspect-ratio:16/9;background:#1a1d33 center/cover;cursor:pointer;position:relative}
+  .thumb.play:after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:34px;
+                    color:white;opacity:0;transition:.2s;background:rgba(0,0,0,.35)}
+  .thumb.play:hover:after{opacity:1}
+  .ep .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .ep .title{font-weight:650;font-size:14px}
+  .pill{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.6px;
+        background:rgba(255,255,255,.1)}
+  .s-published{background:rgba(47,212,122,.18);color:var(--ok)} .s-awaiting_approval{background:rgba(255,176,32,.18);color:var(--warn)}
+  .s-failed,.s-rejected{background:rgba(255,84,112,.16);color:var(--bad)} .s-ready{background:rgba(0,212,255,.15);color:var(--accent2)}
+  .working{animation:pulse 1.4s infinite} @keyframes pulse{50%{opacity:.45}}
+  .err{color:var(--bad);font-size:12px;word-break:break-word}
+  dialog{border:1px solid var(--line);border-radius:18px;background:#11142a;color:var(--text);padding:0;max-width:min(920px,95vw)}
+  dialog video{display:block;max-height:78vh;max-width:100%;margin:auto;background:black}
+  dialog .body{padding:14px 18px} dialog::backdrop{background:rgba(0,0,0,.7)}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222846;border:1px solid var(--line);
+         padding:10px 16px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">▶</div>
+  <h1>ChannelForge <small>your channels on autopilot</small></h1>
+  <div id="queue"></div>
+</header>
+<main>
+  <h2>Channels</h2>
+  <div id="channels" class="grid channels"></div>
+  <h2>Episodes</h2>
+  <div id="episodes" class="grid episodes"></div>
+</main>
+<dialog id="player"><video id="video" controls playsinline></video>
+  <div class="body"><div id="ptitle" class="title"></div><div id="pdesc" class="muted"></div></div></dialog>
+<div id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const WORKING = ["queued","scripting","voicing","visuals","rendering","publishing"];
+let episodes = [], lastChannels = "";
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.opacity=1; setTimeout(()=>t.style.opacity=0,2600); }
+async function api(path, body){
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+function renderChannels(list){
+  const typed = {}; document.querySelectorAll("#channels input").forEach(i => typed[i.id] = i.value);
+  setTimeout(() => Object.entries(typed).forEach(([id, v]) => { const el = document.getElementById(id); if(el) el.value = v; }));
+  if(!list.length){ $("#channels").innerHTML = `<div class="card empty">No channels yet. Add a YAML file to <b>channels/</b>.</div>`; return; }
+  $("#channels").innerHTML = list.map(c => `
+    <div class="card">
+      <h3>${esc(c.name)}</h3>
+      <div class="muted">${esc(c.niche)}</div>
+      <div class="chips">
+        <span class="chip">${c.format === "short" ? "Shorts 9:16" : "Long 16:9"}</span>
+        <span class="chip">✍️ ${esc(c.providers.llm)}</span><span class="chip">🎙 ${esc(c.providers.voice)}</span>
+        <span class="chip">🎨 ${esc(c.providers.images)}</span>
+        ${c.youtube ? '<span class="chip">YouTube</span>' : ''}${c.postiz ? '<span class="chip">Postiz</span>' : ''}
+        ${c.approval ? '<span class="chip">Approval on</span>' : '<span class="chip">Fully auto</span>'}
+        <span class="chip">⏰ ${esc((c.schedule?.times||[]).join(", ") || "manual")}</span>
+      </div>
+      <div class="muted">${c.total} videos · ${c.counts.published||0} published · ${c.counts.awaiting_approval||0} to review</div>
+      <div class="row"><input id="topic-${esc(c.slug)}" placeholder="Topic (optional - AI picks one)">
+        <button onclick="make('${esc(c.slug)}')">Make video</button></div>
+    </div>`).join("");
+}
+
+function renderEpisodes(){
+  if(!episodes.length){ $("#episodes").innerHTML = `<div class="card empty">No videos yet - hit <b>Make video</b> above.</div>`; return; }
+  $("#episodes").innerHTML = episodes.map(e => {
+    const working = WORKING.includes(e.status);
+    return `<div class="card ep">
+      <div class="thumb ${e.video_url ? "play" : ""}" style="background-image:url('${esc(e.thumb_url)}')" ${e.video_url ? `onclick="play('${e.id}')"` : ""}></div>
+      <div class="body">
+        <span class="pill s-${esc(e.status)} ${working ? "working" : ""}">${esc(e.status.replace("_"," "))}</span>
+        <div class="title">${esc(e.title || e.topic || "Choosing a topic…")}</div>
+        <div class="muted">${esc(e.channel)} · ${esc((e.created_at||"").replace("T"," ").slice(0,16))}</div>
+        ${e.error ? `<div class="err">${esc(e.error)}</div>` : ""}
+        ${working ? `<div class="muted">${esc((e.log||[]).slice(-1)[0] || "")}</div>` : ""}
+        ${e.youtube_id ? `<a class="muted" href="https://youtu.be/${esc(e.youtube_id)}" target="_blank" rel="noopener">Open on YouTube ↗</a>` : ""}
+        ${e.status === "awaiting_approval" ? `<div class="row"><button class="ok" onclick="act('${e.id}','approve')">Approve & publish</button>
+          <button class="bad" onclick="act('${e.id}','reject')">Reject</button></div>` : ""}
+      </div></div>`;
+  }).join("");
+}
+
+async function make(slug){
+  const input = document.getElementById("topic-" + slug);
+  try { await api("/api/make", {channel: slug, topic: input.value}); input.value=""; toast("Queued - watch it build below"); refresh(); }
+  catch(e){ toast(e.message); }
+}
+async function act(id, action){
+  if(action === "reject" && !confirm("Reject this video?")) return;
+  try { await api(`/api/episodes/${id}/${action}`, {}); toast(action === "approve" ? "Approved" : "Rejected"); refresh(); }
+  catch(e){ toast(e.message); }
+}
+function play(id){
+  const e = episodes.find(x => x.id === id); if(!e) return;
+  $("#video").src = e.video_url; $("#ptitle").textContent = e.title; $("#pdesc").textContent = e.description;
+  $("#player").showModal(); $("#video").play().catch(()=>{});
+}
+$("#player").addEventListener("close", () => $("#video").pause());
+$("#player").addEventListener("click", ev => { if(ev.target.id === "player") $("#player").close(); });
+
+async function refresh(){
+  try{
+    const [channels, eps, status] = await Promise.all([api("/api/channels"), api("/api/episodes"), api("/api/status")]);
+    const key = JSON.stringify(channels);
+    if(key !== lastChannels){ lastChannels = key; renderChannels(channels); }  // don't wipe a topic being typed
+    episodes = eps; renderEpisodes();
+    $("#queue").textContent = status.working_on ? `Working on ${status.working_on} · ${status.queued} queued` : `Idle · v${status.version}`;
+  }catch(e){ $("#queue").textContent = "Offline"; }
+}
+refresh(); setInterval(refresh, 4000);
+</script>
+</body>
+</html>
