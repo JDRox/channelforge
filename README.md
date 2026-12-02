@@ -32,7 +32,7 @@ ChannelForge runs on **your** machine: a laptop, a gaming PC with a GPU, or a ch
 ## 60-second demo (no API keys)
 
 ```bash
-git clone https://github.com/YOUR-USER/channelforge && cd channelforge
+git clone https://github.com/JDRox/channelforge && cd channelforge
 pip install -e .            # Python 3.10+ and ffmpeg required
 channelforge make demo      # renders a real Short in data/episodes/demo/
 channelforge dashboard      # open http://localhost:8420
