@@ -5,9 +5,20 @@
 **Your AI YouTube channel in a box.**
 Give it a channel idea. It writes, voices, illustrates, edits and uploads videos on a schedule. Self-hosted, free and open source.
 
+[![CI](https://github.com/JDRox/channelforge/actions/workflows/ci.yml/badge.svg)](https://github.com/JDRox/channelforge/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-7c5cff.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.10%2B-00d4ff.svg)
+![Self-hosted](https://img.shields.io/badge/self--hosted-yes-2fd47a.svg)
+[![Stars](https://img.shields.io/github/stars/JDRox/channelforge?style=social)](https://github.com/JDRox/channelforge/stargazers)
+
 `idea → script → voice → visuals → video → your approval → YouTube + socials`
 
-![Dashboard](docs/dashboard.png)
+<table><tr>
+<td width="70%"><img src="docs/dashboard.png" alt="ChannelForge dashboard"></td>
+<td width="30%"><img src="docs/demo.gif" alt="A Short made by ChannelForge"><br><sub>A Short rendered by the zero-key demo</sub></td>
+</tr></table>
+
+**⭐ If this saves you a subscription, star the repo. It helps other creators find it.**
 
 </div>
 
