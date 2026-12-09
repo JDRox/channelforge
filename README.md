@@ -6,7 +6,7 @@
 Give it a channel idea. It writes, voices, illustrates, edits and uploads videos on a schedule. Self-hosted, free and open source.
 
 [![CI](https://github.com/JDRox/channelforge/actions/workflows/ci.yml/badge.svg)](https://github.com/JDRox/channelforge/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-7c5cff.svg)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-7c5cff.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.10%2B-00d4ff.svg)
 ![Self-hosted](https://img.shields.io/badge/self--hosted-yes-2fd47a.svg)
 [![Stars](https://img.shields.io/github/stars/JDRox/channelforge?style=social)](https://github.com/JDRox/channelforge/stargazers)
@@ -152,4 +152,7 @@ PRs welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT. Build something great with it.
+GNU AGPL-3.0. Build something great with it. You're free to use, change and
+share it — if you run a modified version (including as a network service) or
+distribute it, your version must stay open under the same licence, so
+improvements flow back to everyone.
